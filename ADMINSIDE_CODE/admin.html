@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>QuizHub - Admin Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    html,body { height:100%; }
+    body { font-family: 'Inter', sans-serif; background: #f3f4f6; }
+    /* small helper to keep consistent card UI when Tailwind classes can't express one-off */
+    .card-shadow { box-shadow: 0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -2px rgba(0,0,0,0.04); }
+    /* spinner */
+    .spinner {
+      border: 4px solid rgba(0,0,0,0.08);
+      border-left-color: #6366f1;
+      border-radius: 9999px;
+      width: 36px;
+      height: 36px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body class="text-gray-800">
+
+  <!-- LOGIN PAGE -->
+  <main id="page-login" class="min-h-screen flex items-center justify-center p-6">
+    <div class="w-full max-w-md bg-white rounded-2xl p-8 card-shadow border border-gray-100">
+      <h1 class="text-3xl font-bold text-center text-indigo-600 mb-6">QuizHub Admin Portal</h1>
+      <form id="login-form" class="space-y-5" onsubmit="return false" aria-label="Admin login form">
+        <div>
+          <label for="username" class="block text-sm font-medium text-gray-700">Username</label>
+          <input id="username" name="username" type="text" class="mt-2 block w-full px-4 py-3 rounded-lg border border-gray-200 focus:ring-2 focus:ring-indigo-200 outline-none" value="admin" />
+        </div>
+        <div>
+          <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
+          <input id="password" name="password" type="password" class="mt-2 block w-full px-4 py-3 rounded-lg border border-gray-200 focus:ring-2 focus:ring-indigo-200 outline-none" value="" placeholder="password" />
+        </div>
+        <p id="login-error" class="text-sm text-red-500 h-5"></p>
+        <div class="flex items-center justify-between">
+          <a href="#" class="text-sm text-indigo-600 hover:underline">Forgot Password?</a>
+        </div>
+        <button id="login-btn" class="w-full mt-2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3 rounded-lg card-shadow">Login</button>
+      </form>
+      <p class="text-center text-sm text-gray-400 mt-6">© 2025 QuizHub Admin Panel</p>
+    </div>
+  </main>
+
+  <!-- ADMIN PANEL -->
+  <div id="admin-panel" class="hidden min-h-screen flex">
+    <!-- Sidebar -->
+    <aside id="admin-sidebar" class="fixed inset-y-0 left-0 w-64 bg-white border-r border-gray-100 p-6 overflow-auto card-shadow z-30 transform -translate-x-0 md:translate-x-0">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-bold text-indigo-600">QuizHub</h2>
+        <button id="sidebar-close" class="md:hidden text-gray-600">✕</button>
+      </div>
+
+      <nav class="space-y-2" aria-label="Main navigation">
+        <a href="#" data-target="page-dashboard" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-lg bg-indigo-600 text-white"> 
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Dashboard
+        </a>
+        <a href="#" data-target="page-manage-quizzes" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-50 text-gray-700"> 
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9.75 3.104v5.714a2.25 2.25 0 01-.512 1.414l-7.114 8.298a.75.75 0 01-1.06 0l-1.06-1.06a.75.75 0 010-1.06l7.114-8.298A2.25 2.25 0 019.75 3.104z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Manage Quizzes
+        </a>
+        <a href="#" data-target="page-manage-users" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-50 text-gray-700">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15.75 6a3.75 3.75 0 11-7.5 0" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Manage Users
+        </a>
+        <a href="#" data-target="page-results" class="sidebar-link flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-50 text-gray-700">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          View Results
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-50 text-gray-700"> 
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 9.75a2.25 2.25 0 012.25 2.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Settings
+        </a>
+      </nav>
+
+      <div class="mt-8">
+        <button id="logout-btn" class="w-full text-left px-3 py-2 rounded-lg hover:bg-gray-50 text-gray-700 flex items-center gap-3">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Content -->
+    <div id="admin-content" class="flex-1 min-h-screen md:ml-64 w-full">
+      <!-- top bar (mobile) -->
+      <header class="md:hidden bg-white p-4 border-b border-gray-100 flex items-center justify-between">
+        <h3 class="text-lg font-semibold text-indigo-600">QuizHub</h3>
+        <button id="burger-btn" class="p-2 rounded-md bg-gray-100">☰</button>
+      </header>
+
+      <main class="p-6 space-y-6">
+        <!-- Dashboard -->
+        <section id="page-dashboard" class="admin-page bg-transparent">
+          <div class="flex items-center justify-between">
+            <h2 class="text-3xl font-bold text-gray-900">Dashboard</h2>
+            <div class="text-sm text-gray-500">Welcome, <span class="font-medium">@admin</span></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-6">
+            <div class="bg-white rounded-xl p-5 border border-gray-100 card-shadow">
+              <p class="text-sm text-gray-500">Total Quizzes</p>
+              <p class="text-3xl font-bold text-indigo-600 mt-2">340</p>
+            </div>
+            <div class="bg-white rounded-xl p-5 border border-gray-100 card-shadow">
+              <p class="text-sm text-gray-500">Attempts Today</p>
+              <p class="text-3xl font-bold text-indigo-600 mt-2">890</p>
+            </div>
+            <div class="bg-white rounded-xl p-5 border border-gray-100 card-shadow">
+              <p class="text-sm text-gray-500">Average Score</p>
+              <p class="text-3xl font-bold text-indigo-600 mt-2">7.8 / 10</p>
+            </div>
+            <div class="bg-white rounded-xl p-5 border border-gray-100 card-shadow">
+              <p class="text-sm text-gray-500">Top Scoring User</p>
+              <p class="text-3xl font-bold text-indigo-600 mt-2">@JaneDoe</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl p-6 border border-gray-100 card-shadow mt-6">
+            <h3 class="text-xl font-semibold mb-4">Recent Activity</h3>
+            <div class="overflow-auto">
+              <table class="min-w-full text-left divide-y divide-gray-100">
+                <thead class="bg-gray-50">
+                  <tr>
+                    <th class="px-4 py-3 text-sm font-medium text-gray-700">User</th>
+                    <th class="px-4 py-3 text-sm font-medium text-gray-700">Quiz Title</th>
+                    <th class="px-4 py-3 text-sm font-medium text-gray-700">Score</th>
+                    <th class="px-4 py-3 text-sm font-medium text-gray-700">Date</th>
+                  </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-100">
+                  <tr>
+                    <td class="px-4 py-4">@JohnDoe</td>
+                    <td class="px-4 py-4">GK Challenge</td>
+                    <td class="px-4 py-4">8/10</td>
+                    <td class="px-4 py-4">Nov 2, 2025</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-4">@JaneDoe</td>
+                    <td class="px-4 py-4">Science Facts</td>
+                    <td class="px-4 py-4">9/10</td>
+                    <td class="px-4 py-4">Nov 1, 2025</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Manage Quizzes -->
+        <section id="page-manage-quizzes" class="admin-page hidden">
+          <div class="flex items-center justify-between">
+            <h2 class="text-3xl font-bold">Manage Quizzes</h2>
+            <button id="create-quiz-btn" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-500">+ Create New Quiz</button>
+          </div>
+
+          <div class="bg-white rounded-xl p-6 border border-gray-100 card-shadow mt-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
+              <div class="flex items-center gap-2 w-full md:w-1/2">
+                <input type="text" placeholder="Search by title or category..." class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-100" />
+              </div>
+            </div>
+
+            <div class="overflow-auto">
+              <table class="min-w-full text-left divide-y divide-gray-100">
+                <thead class="bg-gray-50">
+                  <tr>
+                    <th class="px-4 py-3 text-sm font-medium text-gray-700">Quiz Title</th>
+                    <th class="px-4 py-3 text-sm font-medium text-gray-700">Category</th>
+                    <th class="px-4 py-3 text-sm font-medium text-gray-700">Questions</th>
+                    <th class="px-4 py-3 text-sm font-medium text-gray-700">Difficulty</th>
+                    <th class="px-4 py-3 text-sm font-medium text-gray-700">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-100">
+                  <tr>
+                    <td class="px-4 py-4">Science Facts</td>
+                    <td class="px-4 py-4">Science</td>
+                    <td class="px-4 py-4">10</td>
+                    <td class="px-4 py-4"><span class="inline-block px-3 py-1 rounded-full text-sm font-medium bg-yellow-50 text-yellow-800">Medium</span></td>
+                    <td class="px-4 py-4">
+                      <button class="edit-quiz-btn text-indigo-600 hover:underline">Edit</button>
+                      <button class="text-red-600 hover:underline ml-4">Delete</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-4">World Geography</td>
+                    <td class="px-4 py-4">General</td>
+                    <td class="px-4 py-4">15</td>
+                    <td class="px-4 py-4"><span class="inline-block px-3 py-1 rounded-full text-sm font-medium bg-red-50 text-red-800">Hard</span></td>
+                    <td class="px-4 py-4">
+                      <button class="edit-quiz-btn text-indigo-600 hover:underline">Edit</button>
+                      <button class="text-red-600 hover:underline ml-4">Delete</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Manage Users -->
+        <section id="page-manage-users" class="admin-page hidden">
+          <div class="flex items-center justify-between">
+            <h2 class="text-3xl font-bold">Manage Users</h2>
+            <div class="text-sm text-gray-500">Total users: <strong>1,234</strong></div>
+          </div>
+
+          <div class="bg-white rounded-xl p-6 border border-gray-100 card-shadow mt-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+              <input type="text" placeholder="Search by username or email" class="px-4 py-3 border border-gray-200 rounded-lg w-full md:w-1/2" />
+              <select class="px-4 py-3 border border-gray-200 rounded-lg w-full md:w-auto">
+                <option>Filter by active/inactive users</option>
+                <option>Active</option>
+                <option>Inactive</option>
+              </select>
+            </div>
+
+            <div class="overflow-auto">
+              <table class="min-w-full text-left divide-y divide-gray-100">
+                <thead class="bg-gray-50">
+                  <tr>
+                    <th class="px-4 py-3">Username</th>
+                    <th class="px-4 py-3">Email</th>
+                    <th class="px-4 py-3">Quizzes Taken</th>
+                    <th class="px-4 py-3">Role</th>
+                    <th class="px-4 py-3">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-100">
+                  <tr>
+                    <td class="px-4 py-4">@JaneDoe</td>
+                    <td class="px-4 py-4">jane@email.com</td>
+                    <td class="px-4 py-4">25</td>
+                    <td class="px-4 py-4">User</td>
+                    <td class="px-4 py-4">
+                      <button class="view-user-btn text-indigo-600 hover:underline">View</button>
+                      <button class="text-red-600 hover:underline ml-4">Ban</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-4">@QuizMaster</td>
+                    <td class="px-4 py-4">master@quiz.com</td>
+                    <td class="px-4 py-4">40</td>
+                    <td class="px-4 py-4">Admin</td>
+                    <td class="px-4 py-4">
+                      <button class="view-user-btn text-indigo-600 hover:underline">View</button>
+                      <button class="text-indigo-600 hover:underline ml-4">Edit</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Results & Analytics -->
+        <section id="page-results" class="admin-page hidden">
+          <div class="flex items-center justify-between">
+            <h2 class="text-3xl font-bold">Results & Analytics</h2>
+            <div class="text-sm text-gray-500">Last updated: Nov 2, 2025</div>
+          </div>
+
+          <div class="bg-white rounded-xl p-6 border border-gray-100 card-shadow mt-6">
+            <div class="flex flex-wrap gap-4 items-center">
+              <label class="text-sm font-medium text-gray-700">Filter:</label>
+              <input type="date" class="px-3 py-2 border border-gray-200 rounded-lg" />
+              <input type="text" placeholder="Filter by quiz name" class="px-4 py-2 border border-gray-200 rounded-lg" />
+              <select class="px-3 py-2 border border-gray-200 rounded-lg">
+                <option>Category</option>
+                <option>Science</option>
+                <option>Sports</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="ai-summary-card" class="bg-white rounded-xl p-6 border border-gray-100 card-shadow mt-6 hidden">
+            <h3 class="text-2xl font-semibold mb-4">✨ AI Summary</h3>
+            <div id="ai-summary-loading" class="flex items-center justify-center h-24">
+              <div class="spinner"></div>
+            </div>
+            <p id="ai-summary-text" class="text-gray-700 mt-4"></p>
+          </div>
+
+          <div class="bg-white rounded-xl p-6 border border-gray-100 card-shadow mt-6">
+            <h3 class="text-2xl font-semibold mb-4">Results Table</h3>
+            <div class="overflow-auto">
+              <table class="min-w-full text-left divide-y divide-gray-100">
+                <thead class="bg-gray-50">
+                  <tr>
+                    <th class="px-4 py-3">User</th>
+                    <th class="px-4 py-3">Quiz Title</th>
+                    <th class="px-4 py-3">Score</th>
+                    <th class="px-4 py-3">Date</th>
+                    <th class="px-4 py-3">Time Taken</th>
+                  </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-100">
+                  <tr>
+                    <td class="px-4 py-4">@JohnDoe</td>
+                    <td class="px-4 py-4">Tech Trivia</td>
+                    <td class="px-4 py-4">8/10</td>
+                    <td class="px-4 py-4">Nov 2, 2025</td>
+                    <td class="px-4 py-4">3m 45s</td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-4">@JaneDoe</td>
+                    <td class="px-4 py-4">Science Facts</td>
+                    <td class="px-4 py-4">10/10</td>
+                    <td class="px-4 py-4">Nov 1, 2025</td>
+                    <td class="px-4 py-4">4m 10s</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="flex justify-end gap-3 mt-6">
+              <button class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700">Export as PDF</button>
+              <button id="ai-summary-btn" class="px-4 py-2 bg-indigo-600 text-white rounded-lg">✨ Get AI Summary</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl p-6 border border-gray-100 card-shadow mt-6">
+            <h3 class="text-2xl font-semibold mb-4">Analytics Section</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="bg-gray-50 rounded-lg h-60 flex items-center justify-center">[Bar Chart Placeholder]</div>
+              <div class="bg-gray-50 rounded-lg h-60 flex items-center justify-center">[Pie Chart Placeholder]</div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- QUIZ MODAL -->
+  <div id="quiz-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/40" data-modal-backdrop></div>
+    <div role="dialog" aria-modal="true" aria-labelledby="quiz-modal-title" class="relative w-full max-w-xl bg-white rounded-2xl p-6 border border-gray-100 card-shadow">
+      <h3 id="quiz-modal-title" class="text-2xl font-semibold mb-4">Create New Quiz</h3>
+      <form id="quiz-form" class="space-y-4" onsubmit="return false">
+        <div>
+          <label class="text-sm font-medium text-gray-700">Quiz Title</label>
+          <input id="quiz-title" class="mt-2 w-full px-4 py-2 border border-gray-200 rounded-lg" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="text-sm font-medium text-gray-700">Category</label>
+            <select id="quiz-category" class="mt-2 w-full px-4 py-2 border border-gray-200 rounded-lg">
+              <option>Science</option>
+              <option>Sports</option>
+              <option>General</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-sm font-medium text-gray-700">Difficulty</label>
+            <select id="quiz-difficulty" class="mt-2 w-full px-4 py-2 border border-gray-200 rounded-lg">
+              <option>Easy</option>
+              <option>Medium</option>
+              <option>Hard</option>
+            </select>
+          </div>
+        </div>
+        <p id="quiz-error" class="text-sm text-red-500 h-5"></p>
+        <div class="flex justify-between items-center pt-4">
+          <button id="ai-inspiration-btn" class="px-3 py-2 border border-indigo-500 text-indigo-600 rounded-lg">✨ Get AI Inspiration</button>
+          <div class="flex gap-3">
+            <button data-modal-close class="px-4 py-2 bg-gray-100 rounded-lg">Cancel</button>
+            <button id="save-quiz-btn" class="px-4 py-2 bg-indigo-600 text-white rounded-lg">Save Quiz</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- USER MODAL -->
+  <div id="user-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/40" data-modal-backdrop></div>
+    <div role="dialog" aria-modal="true" class="relative w-full max-w-md bg-white rounded-2xl p-6 border border-gray-100 card-shadow">
+      <h3 class="text-2xl font-semibold mb-4">User Detail</h3>
+      <div class="space-y-2 text-gray-700">
+        <p><strong>Username:</strong> @JaneDoe</p>
+        <p><strong>Email:</strong> jane@email.com</p>
+        <p><strong>Role:</strong> User</p>
+        <p><strong>Last Login:</strong> Nov 2, 2025</p>
+        <p><strong>Performance:</strong> 85% average score</p>
+        <p><strong>Quizzes Taken:</strong> 25</p>
+      </div>
+      <div class="flex justify-end mt-4">
+        <button data-modal-close class="px-4 py-2 bg-indigo-600 text-white rounded-lg">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Quiz Generator Modal -->
+  <div id="ai-quiz-gen-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/40" data-modal-backdrop></div>
+    <div role="dialog" aria-modal="true" class="relative w-full max-w-2xl bg-white rounded-2xl p-6 border border-gray-100 card-shadow">
+      <h3 class="text-2xl font-semibold mb-4">✨ AI Quiz Generator</h3>
+      <div class="space-y-4">
+        <div>
+          <label class="text-sm font-medium text-gray-700">Topic</label>
+          <input id="ai-topic" class="mt-2 w-full px-4 py-2 border border-gray-200 rounded-lg" placeholder="e.g., The Solar System" />
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="text-sm font-medium text-gray-700">Number of Questions</label>
+            <select id="ai-num-questions" class="mt-2 w-full px-4 py-2 border border-gray-200 rounded-lg">
+              <option>5</option>
+              <option>10</option>
+              <option>15</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-sm font-medium text-gray-700">Difficulty</label>
+            <select id="ai-gen-difficulty" class="mt-2 w-full px-4 py-2 border border-gray-200 rounded-lg">
+              <option>Easy</option>
+              <option>Medium</option>
+              <option>Hard</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="generate-ai-quiz-btn" class="w-full py-3 bg-indigo-600 text-white rounded-lg">Generate Questions</button>
+
+        <div id="ai-gen-loading" class="hidden flex items-center justify-center h-24">
+          <div class="spinner"></div>
+        </div>
+
+        <div id="ai-gen-output-container" class="hidden">
+          <label class="text-sm font-medium text-gray-700">Generated Questions (Copy & Paste)</label>
+          <textarea id="ai-gen-output" rows="10" class="mt-2 w-full px-4 py-3 border border-gray-200 rounded-lg bg-gray-50" readonly></textarea>
+        </div>
+
+        <div class="flex justify-end">
+          <button data-modal-close class="px-4 py-2 bg-gray-100 rounded-lg">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPT -->
+  <script>
+    // Helper selectors
+    const qs = (s, root = document) => root.querySelector(s);
+    const qsa = (s, root = document) => Array.from(root.querySelectorAll(s));
+
+    // Pages & elements
+    const loginPage = qs('#page-login');
+    const adminPanel = qs('#admin-panel');
+    const loginBtn = qs('#login-btn');
+    const logoutBtn = qs('#logout-btn');
+    const usernameInput = qs('#username');
+    const passwordInput = qs('#password');
+    const loginError = qs('#login-error');
+
+    // Sidebar & mobile controls
+    const adminSidebar = qs('#admin-sidebar');
+    const burgerBtn = qs('#burger-btn');
+    const sidebarClose = qs('#sidebar-close');
+    const sidebarLinks = qsa('[data-target]');
+
+    // admin pages
+    const adminPages = qsa('.admin-page');
+
+    // modals
+    const quizModal = qs('#quiz-modal');
+    const userModal = qs('#user-modal');
+    const aiQuizGenModal = qs('#ai-quiz-gen-modal');
+    const modalCloseButtons = qsa('[data-modal-close]');
+    const modalBackdrops = qsa('[data-modal-backdrop]');
+
+    // quiz form
+    const createQuizBtn = qs('#create-quiz-btn');
+    const saveQuizBtn = qs('#save-quiz-btn');
+    const quizTitleInput = qs('#quiz-title');
+    const quizError = qs('#quiz-error');
+    const editQuizBtns = qsa('.edit-quiz-btn');
+
+    // user modal triggers
+    const viewUserBtns = qsa('.view-user-btn');
+
+    // AI generation
+    const aiInspirationBtn = qs('#ai-inspiration-btn');
+    const generateAiQuizBtn = qs('#generate-ai-quiz-btn');
+    const aiGenLoading = qs('#ai-gen-loading');
+    const aiGenOutputContainer = qs('#ai-gen-output-container');
+    const aiGenOutput = qs('#ai-gen-output');
+    const aiSummaryBtn = qs('#ai-summary-btn');
+    const aiSummaryCard = qs('#ai-summary-card');
+    const aiSummaryLoading = qs('#ai-summary-loading');
+    const aiSummaryText = qs('#ai-summary-text');
+
+    // Simple demo authentication - replace with server auth for production
+    async function authenticate(username, password) {
+      // simulate small delay
+      await new Promise(res => setTimeout(res, 220));
+      return (username === 'admin' && password === 'password');
+    }
+
+    // Page switching
+    function showAdminPage(pageId) {
+      adminPages.forEach(p => {
+        if (p.id === pageId) p.classList.remove('hidden');
+        else p.classList.add('hidden');
+      });
+    }
+
+    // Modal helpers
+    function openModal(modal) {
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      document.documentElement.style.overflow = 'hidden';
+      // focus first focusable element
+      const f = modal.querySelector('input, button, textarea, select, [tabindex]:not([tabindex="-1"])');
+      if (f) f.focus();
+      // trap escape
+      modal.__onEsc = e => { if (e.key === 'Escape') closeModal(modal); };
+      document.addEventListener('keydown', modal.__onEsc);
+    }
+    function closeModal(modal) {
+      if (!modal) return;
+      modal.classList.add('hidden');
+      document.documentElement.style.overflow = '';
+      if (modal.__onEsc) document.removeEventListener('keydown', modal.__onEsc);
+    }
+
+    // open/close sidebar on mobile
+    if (burgerBtn) burgerBtn.addEventListener('click', () => {
+      adminSidebar.classList.toggle('-translate-x-full');
+      // add temporary focus
+      if (!adminSidebar.classList.contains('-translate-x-full')) adminSidebar.querySelector('a')?.focus();
+    });
+    if (sidebarClose) sidebarClose.addEventListener('click', () => adminSidebar.classList.add('-translate-x-full'));
+
+    // sidebar navigation
+    sidebarLinks.forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        sidebarLinks.forEach(l => l.classList.remove('bg-indigo-600','text-white'));
+        link.classList.add('bg-indigo-600','text-white');
+        const tgt = link.getAttribute('data-target');
+        if (tgt) showAdminPage(tgt);
+        // close sidebar on small screens
+        if (window.innerWidth < 768) adminSidebar.classList.add('-translate-x-full');
+      });
+    });
+
+    // login flow
+    loginBtn.addEventListener('click', async () => {
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value;
+      if (!username || !password) {
+        loginError.textContent = 'Username and password are required.';
+        return;
+      }
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'Logging in...';
+      const ok = await authenticate(username, password);
+      loginBtn.disabled = false;
+      loginBtn.textContent = 'Login';
+      if (!ok) {
+        loginError.textContent = 'Invalid username or password.';
+        return;
+      }
+      loginError.textContent = '';
+      // show admin
+      loginPage.classList.add('hidden');
+      adminPanel.classList.remove('hidden');
+      showAdminPage('page-dashboard');
+      // set active link
+      sidebarLinks.forEach(l => l.classList.remove('bg-indigo-600','text-white'));
+      const defaultLink = sidebarLinks.find(l => l.getAttribute('data-target') === 'page-dashboard');
+      if (defaultLink) defaultLink.classList.add('bg-indigo-600','text-white');
+    });
+
+    // logout
+    logoutBtn.addEventListener('click', () => {
+      adminPanel.classList.add('hidden');
+      loginPage.classList.remove('hidden');
+      usernameInput.value = 'admin';
+      passwordInput.value = '';
+    });
+
+    // Create/Edit quiz
+    createQuizBtn?.addEventListener('click', () => {
+      qs('#quiz-modal-title').textContent = 'Create New Quiz';
+      quizTitleInput.value = '';
+      quizError.textContent = '';
+      openModal(quizModal);
+    });
+    editQuizBtns.forEach(b => b.addEventListener('click', () => {
+      qs('#quiz-modal-title').textContent = 'Edit Quiz';
+      quizTitleInput.value = 'Existing Quiz Title';
+      quizError.textContent = '';
+      openModal(quizModal);
+    }));
+
+    // save quiz
+    saveQuizBtn?.addEventListener('click', () => {
+      if (!quizTitleInput.value.trim()) {
+        quizError.textContent = 'Quiz title is required.';
+        return;
+      }
+      quizError.textContent = '';
+      console.log('Saved (demo):', quizTitleInput.value.trim());
+      closeModal(quizModal);
+    });
+
+    // view user
+    viewUserBtns.forEach(b => b.addEventListener('click', () => {
+      openModal(userModal);
+    }));
+
+    // open AI generator
+    qs('#ai-inspiration-btn')?.addEventListener('click', () => {
+      qs('#ai-topic').value = '';
+      aiGenOutput.value = '';
+      aiGenOutputContainer.classList.add('hidden');
+      openModal(aiQuizGenModal);
+    });
+
+    // close modals via close buttons & backdrop
+    modalCloseButtons.forEach(btn => btn.addEventListener('click', () => {
+      const modal = btn.closest('[id$="-modal"]');
+      closeModal(modal);
+    }));
+    modalBackdrops.forEach(back => back.addEventListener('click', () => {
+      const modal = back.closest('[id$="-modal"]');
+      closeModal(modal);
+    }));
+
+    // AI generation behavior (Demo: does not call real API; replace callGeminiAPI in production)
+    async function callGeminiAPI(prompt) {
+      // IMPORTANT: Do NOT put real API keys in frontend. In production, create a server proxy endpoint e.g. /api/generate
+      // For demo we simulate a short reply:
+      await new Promise(r => setTimeout(r, 700));
+      return `Demo generated content for prompt: "${prompt.slice(0,80)}..." (replace with server-side AI proxy).`;
+    }
+
+    generateAiQuizBtn?.addEventListener('click', async () => {
+      const topic = qs('#ai-topic').value.trim();
+      const numQuestions = qs('#ai-num-questions').value;
+      const difficulty = qs('#ai-gen-difficulty').value;
+      if (!topic) {
+        alert('Please enter a topic.');
+        return;
+      }
+      generateAiQuizBtn.disabled = true;
+      generateAiQuizBtn.textContent = 'Generating...';
+      aiGenLoading.classList.remove('hidden');
+      aiGenOutputContainer.classList.add('hidden');
+
+      const prompt = `Generate ${numQuestions} ${difficulty} multiple-choice questions about "${topic}". Format: Q, A-D options, Answer key.`;
+      const out = await callGeminiAPI(prompt);
+
+      aiGenLoading.classList.add('hidden');
+      aiGenOutput.value = out;
+      aiGenOutputContainer.classList.remove('hidden');
+      generateAiQuizBtn.disabled = false;
+      generateAiQuizBtn.textContent = 'Generate Questions';
+    });
+
+    // AI summary
+    aiSummaryBtn?.addEventListener('click', async () => {
+      aiSummaryBtn.disabled = true;
+      aiSummaryBtn.textContent = 'Generating...';
+      aiSummaryCard.classList.remove('hidden');
+      aiSummaryLoading.classList.remove('hidden');
+      aiSummaryText.textContent = '';
+      const prompt = `Summarize site analytics: total 340 quizzes, 890 attempts today, avg 7.8/10, top @JaneDoe.`;
+      const out = await callGeminiAPI(prompt);
+      aiSummaryLoading.classList.add('hidden');
+      aiSummaryText.textContent = out;
+      aiSummaryBtn.disabled = false;
+      aiSummaryBtn.textContent = '✨ Get AI Summary';
+    });
+
+    // ensure main layout is visible on desktop
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 768) adminSidebar.classList.remove('-translate-x-full');
+    });
+
+    // accessibility: close modals on ESC globally (additional safeguard)
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        [quizModal, userModal, aiQuizGenModal].forEach(m => { if (m && !m.classList.contains('hidden')) closeModal(m); });
+      }
+    });
+    // Dev mode: accept any non-empty username & password
+async function authenticate(username, password) {
+  // small simulated latency so UI shows loading state briefly
+  await new Promise(res => setTimeout(res, 150));
+  return (username.trim() !== '' && password !== '');
+}
+
+  </script>
+</body>
+</html>
